@@ -1,208 +1,240 @@
-import { Component } from '@angular/core';
-import { BuilderService } from './builder/builder.service';
-import { JFZBuilderControl, JFZBuilderLayout, JFZBuilderItem, JFZBuilderInputType, JFZBuilderLayoutType } from './builder/model';
-import { JsonFormsZorroModule, ngZorroRenderers } from '@wojtek1150/jsonforms-zorro-wrapper';
-import { DragDropModule } from '@angular/cdk/drag-drop';
-import { ListInputSourceComponent } from './builder/list-input-source.component';
-import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzIconModule } from 'ng-zorro-antd/icon';
-import { ListInputTargetComponent } from './builder/list-input-target.component';
-import { AsyncPipe, JsonPipe, TitleCasePipe } from '@angular/common';
-import { NzCollapseModule } from 'ng-zorro-antd/collapse';
+import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
+import { NzSegmentedModule } from 'ng-zorro-antd/segmented';
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
+import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
+import { NzAlertModule } from 'ng-zorro-antd/alert';
+import { NodeListComponent } from './canvas/node-list.component';
+import { BuilderStore } from './core/builder-store.service';
+import { downloadText, parseJson, readFile } from './core/io';
+import { importBundle } from './core/importer';
+import { FORM_TEMPLATES, FormTemplate } from './core/templates';
+import { InspectorComponent } from './inspector/inspector.component';
+import { CodeViewComponent, EXPORTS, exportContent, ExportKind } from './panels/code-view.component';
+import { PaletteComponent } from './panels/palette.component';
+import { PreviewComponent } from './panels/preview.component';
 
-// Control Editors
-import { TextRendererEditorComponent } from './builder/controls/text-renderer.editor.component';
-import { TextareaRendererEditorComponent } from './builder/controls/textarea-renderer.editor.component';
-import { NumberRendererEditorComponent } from './builder/controls/number-renderer.editor.component';
-import { BooleanRendererEditorComponent } from './builder/controls/boolean-renderer.editor.component';
-import { DateRendererEditorComponent } from './builder/controls/date-renderer.editor.component';
-import { DateRangeRendererEditorComponent } from './builder/controls/date-range-renderer.editor.component';
-import { SelectRendererEditorComponent } from './builder/controls/select-renderer.editor.component';
-import { RadioRendererEditorComponent } from './builder/controls/radio-renderer.editor.component';
-import { RangeRendererEditorComponent } from './builder/controls/range-renderer.editor.component';
-import { ToggleRendererEditorComponent } from './builder/controls/toggle-renderer.editor.component';
-import { WysiwygRendererEditorComponent } from './builder/controls/wysiwyg-renderer.editor.component';
-import { CheckboxGroupRendererEditorComponent } from './builder/controls/checkbox-group-renderer.editor.component';
-import { MultiselectRendererEditorComponent } from './builder/controls/multiselect-renderer.editor.component';
-import { MentionRendererEditorComponent } from './builder/controls/mention-renderer.editor.component';
-import { ImageRendererEditorComponent } from './builder/controls/image-renderer.editor.component';
-import { GooglePlacesRendererEditorComponent } from './builder/controls/google-places-renderer.editor.component';
-import { CountryIsoRendererEditorComponent } from './builder/controls/country-iso-renderer.editor.component';
-
-// Layout Editors
-import { VerticalLayoutEditorComponent } from './builder/layouts/vertical-layout.editor.component';
-import { HorizontalLayoutEditorComponent } from './builder/layouts/horizontal-layout.editor.component';
-import { GroupLayoutEditorComponent } from './builder/layouts/group-layout.editor.component';
-import { CardGroupLayoutEditorComponent } from './builder/layouts/card-group-layout.editor.component';
-import { CategorizationLayoutEditorComponent } from './builder/layouts/categorization-layout.editor.component';
-import { StepperLayoutEditorComponent } from './builder/layouts/stepper-layout.editor.component';
-import { ArrayLayoutEditorComponent } from './builder/layouts/array-layout.editor.component';
-import { NzTooltipDirective } from 'ng-zorro-antd/tooltip';
+type View = 'Design' | 'Split' | 'Preview' | 'Code';
 
 @Component({
   selector: 'app-builder-page',
   templateUrl: './builder-page.component.html',
   styleUrls: ['./builder-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [BuilderStore],
   imports: [
-    DragDropModule,
-    ListInputSourceComponent,
-    NzButtonModule,
-    NzIconModule,
-    ListInputTargetComponent,
-    TitleCasePipe,
-    NzCollapseModule,
     FormsModule,
+    NzAlertModule,
+    NzButtonModule,
+    NzDropDownModule,
+    NzIconModule,
     NzInputModule,
+    NzModalModule,
+    NzSegmentedModule,
     NzTabsModule,
-    AsyncPipe,
-    JsonPipe,
-    JsonFormsZorroModule,
-    NzTooltipDirective,
-    // Control Editors
-    TextRendererEditorComponent,
-    TextareaRendererEditorComponent,
-    NumberRendererEditorComponent,
-    BooleanRendererEditorComponent,
-    DateRendererEditorComponent,
-    DateRangeRendererEditorComponent,
-    SelectRendererEditorComponent,
-    RadioRendererEditorComponent,
-    RangeRendererEditorComponent,
-    ToggleRendererEditorComponent,
-    WysiwygRendererEditorComponent,
-    CheckboxGroupRendererEditorComponent,
-    MultiselectRendererEditorComponent,
-    MentionRendererEditorComponent,
-    ImageRendererEditorComponent,
-    GooglePlacesRendererEditorComponent,
-    CountryIsoRendererEditorComponent,
-    // Layout Editors
-    VerticalLayoutEditorComponent,
-    HorizontalLayoutEditorComponent,
-    GroupLayoutEditorComponent,
-    CardGroupLayoutEditorComponent,
-    CategorizationLayoutEditorComponent,
-    StepperLayoutEditorComponent,
-    ArrayLayoutEditorComponent,
+    NzTooltipModule,
+    NodeListComponent,
+    InspectorComponent,
+    PaletteComponent,
+    PreviewComponent,
+    CodeViewComponent,
   ],
 })
 export class BuilderPageComponent {
-  readonly TYPES = JFZBuilderInputType;
-  readonly LAYOUT_TYPES = JFZBuilderLayoutType;
-  readonly renderers = ngZorroRenderers;
-  itemsTemp: Record<string, JFZBuilderItem> = {};
-  formData = {};
+  readonly store = inject(BuilderStore);
+  private readonly message = inject(NzMessageService);
+  private readonly modal = inject(NzModalService);
 
-  constructor(public service: BuilderService) {}
+  readonly views: View[] = ['Design', 'Split', 'Preview', 'Code'];
+  readonly view = signal<View>('Split');
+  readonly templates = FORM_TEMPLATES;
+  readonly exports = EXPORTS;
 
-  isControl(item: JFZBuilderItem): item is JFZBuilderControl {
-    return this.service.isControl(item);
+  // import dialog
+  readonly importOpen = signal(false);
+  readonly importError = signal<string | null>(null);
+  importSchema = '';
+  importUiSchema = '';
+  importConfig = '';
+
+  setView(view: View | number): void {
+    this.view.set(typeof view === 'number' ? this.views[view] : view);
   }
 
-  isLayout(item: JFZBuilderItem): item is JFZBuilderLayout {
-    return this.service.isLayout(item);
-  }
+  // ==================== TEMPLATES ====================
 
-  getItemLabel(item: JFZBuilderItem): string {
-    if (this.isControl(item)) {
-      return item.uiSchema.label || item.name;
-    } else if (this.isLayout(item)) {
-      return item.label || item.uiSchema.label || item.type;
+  newForm(): void {
+    if (!this.store.nodes().length) {
+      this.store.clear();
+      return;
     }
-    return '';
+    this.modal.confirm({
+      nzTitle: 'Start a new form?',
+      nzContent: 'The current form will be cleared. You can still undo this action.',
+      nzOkText: 'Clear',
+      nzOkDanger: true,
+      nzOnOk: () => this.store.clear(),
+    });
   }
 
-  getItemIcon(item: JFZBuilderItem): string {
-    return item.icon;
-  }
-
-  updateUiSchema(item: JFZBuilderItem, property: string, value: any): void {
-    const tempItem = this.getItemFromTemp(item);
-    if (this.isControl(tempItem)) {
-      this.itemsTemp[tempItem.key!] = {
-        ...tempItem,
-        uiSchema: { ...tempItem.uiSchema, [property]: value },
-      };
-    } else if (this.isLayout(tempItem)) {
-      this.itemsTemp[tempItem.key!] = {
-        ...tempItem,
-        uiSchema: { ...tempItem.uiSchema, [property]: value },
-      };
-    }
-  }
-
-  openEditor(item: JFZBuilderItem): void {
-    const tempItem = this.getItemFromTemp(item);
-    this.itemsTemp[tempItem.key!] = {
-      ...tempItem,
-      editor: true,
-    };
-  }
-
-  updateControl(control: JFZBuilderControl): void {
-    this.itemsTemp[control.key!] = control;
-  }
-
-  updateLayout(layout: JFZBuilderLayout): void {
-    this.itemsTemp[layout.key!] = layout;
-  }
-
-  updateControlName(control: JFZBuilderControl, name: string): void {
-    const input = this.getItemFromTemp(control) as JFZBuilderControl;
-    this.itemsTemp[input.key!] = {
-      ...input,
-      name,
-      uiSchema: { ...input.uiSchema, scope: '#/properties/' + name },
-    };
-  }
-
-  updateLayoutLabel(layout: JFZBuilderLayout, label: string): void {
-    const tempLayout = this.getItemFromTemp(layout) as JFZBuilderLayout;
-    this.itemsTemp[tempLayout.key!] = {
-      ...tempLayout,
-      label,
-      uiSchema: { ...tempLayout.uiSchema, label },
-    };
-  }
-
-  saveChanges(key: string): void {
-    if (this.itemsTemp[key]) {
-      this.itemsTemp[key].editor = false;
-      if (this.isControl(this.itemsTemp[key])) {
-        this.service.updateItem(key, this.itemsTemp[key] as JFZBuilderControl);
-      } else if (this.isLayout(this.itemsTemp[key])) {
-        this.service.updateItem(key, this.itemsTemp[key] as JFZBuilderLayout);
+  loadTemplate(template: FormTemplate): void {
+    const load = () => {
+      const result = this.store.importForm(template.schema, template.uischema, template.config);
+      this.store.previewData.set({});
+      this.message.success(`Template "${template.name}" loaded`);
+      if (result.warnings.length) {
+        this.message.warning(result.warnings.join(' '));
       }
+    };
+    if (!this.store.nodes().length) {
+      load();
+      return;
+    }
+    this.modal.confirm({
+      nzTitle: `Load "${template.name}"?`,
+      nzContent: 'The current form will be replaced. You can still undo this action.',
+      nzOkText: 'Load template',
+      nzOnOk: load,
+    });
+  }
+
+  // ==================== EXPORT ====================
+
+  download(kind: ExportKind): void {
+    const item = EXPORTS.find(e => e.kind === kind);
+    downloadText(item.file, exportContent(this.store, kind), item.language === 'json' ? 'application/json' : 'text/plain');
+  }
+
+  downloadAll(): void {
+    EXPORTS.forEach((item, i) => setTimeout(() => this.download(item.kind), i * 250));
+  }
+
+  // ==================== IMPORT ====================
+
+  openImport(): void {
+    this.importSchema = '';
+    this.importUiSchema = '';
+    this.importConfig = '';
+    this.importError.set(null);
+    this.importOpen.set(true);
+  }
+
+  async importFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    try {
+      const text = await readFile(file);
+      const result = importBundle(text);
+      this.store.load(result);
+      const parsed = JSON.parse(text);
+      this.store.previewData.set(parsed?.data && typeof parsed.data === 'object' ? parsed.data : {});
+      this.importOpen.set(false);
+      this.reportImport(file.name, result.warnings);
+    } catch (e) {
+      this.importError.set((e as Error).message);
     }
   }
 
-  removeField(key: string): void {
-    delete this.itemsTemp[key];
-    this.service.removeItem(key);
+  importPasted(): void {
+    const schema = parseJson(this.importSchema);
+    const uischema = parseJson(this.importUiSchema);
+    const config = parseJson(this.importConfig);
+    const error = schema.error || uischema.error || config.error;
+    if (error) {
+      this.importError.set(`Invalid JSON: ${error}`);
+      return;
+    }
+    if (!schema.value && !uischema.value) {
+      this.importError.set('Paste at least a schema or an UI schema.');
+      return;
+    }
+    try {
+      // a whole bundle pasted into the schema field
+      if (schema.value?.schema || schema.value?.uischema) {
+        const result = importBundle(schema.value);
+        this.store.load(result);
+        this.importOpen.set(false);
+        this.reportImport('bundle', result.warnings);
+        return;
+      }
+      const result = this.store.importForm(schema.value ?? { type: 'object', properties: {} }, uischema.value ?? null, config.value);
+      this.importOpen.set(false);
+      this.reportImport('JSON', result.warnings);
+    } catch (e) {
+      this.importError.set((e as Error).message);
+    }
   }
 
-  undo(): void {
-    this.service.undo();
+  private reportImport(source: string, warnings: string[]): void {
+    this.message.success(`Form imported from ${source}`);
+    if (warnings.length) {
+      this.modal.warning({
+        nzTitle: 'Imported with warnings',
+        nzContent: warnings.map(w => `• ${w}`).join('<br/>'),
+      });
+    }
   }
 
-  redo(): void {
-    this.service.redo();
+  // ==================== CANVAS ====================
+
+  clearSelection(): void {
+    this.store.select(null);
   }
 
-  private getItemFromTemp(item: JFZBuilderItem): JFZBuilderItem {
-    return this.itemsTemp[item.key!] || item;
+  /** dragover not handled by any drop zone */
+  onPageDragOver(): void {
+    if (this.store.dropTarget()) {
+      this.store.dropTarget.set(null);
+    }
   }
 
-  getControlFromTemp(key: string): JFZBuilderControl | null {
-    const item = this.itemsTemp[key];
-    return item && this.isControl(item) ? item : null;
-  }
-
-  getLayoutFromTemp(key: string): JFZBuilderLayout | null {
-    const item = this.itemsTemp[key];
-    return item && this.isLayout(item) ? item : null;
+  @HostListener('document:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement;
+    const typing =
+      target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable || !!target.closest('.monaco-editor'));
+    const mod = event.ctrlKey || event.metaKey;
+    if (mod && event.key.toLowerCase() === 'z' && !typing) {
+      event.preventDefault();
+      event.shiftKey ? this.store.redo() : this.store.undo();
+      return;
+    }
+    if (mod && event.key.toLowerCase() === 'y' && !typing) {
+      event.preventDefault();
+      this.store.redo();
+      return;
+    }
+    if (typing) {
+      return;
+    }
+    const selected = this.store.selectedId();
+    if (!selected) {
+      return;
+    }
+    if (event.key === 'Delete') {
+      event.preventDefault();
+      this.store.remove(selected);
+    } else if (mod && event.key.toLowerCase() === 'd') {
+      event.preventDefault();
+      this.store.duplicate(selected);
+    } else if (event.key === 'Escape') {
+      this.store.select(null);
+    } else if (event.altKey && event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.store.moveBy(selected, -1);
+    } else if (event.altKey && event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.store.moveBy(selected, 1);
+    }
   }
 }

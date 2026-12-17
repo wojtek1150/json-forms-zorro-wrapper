@@ -1,0 +1,93 @@
+<div
+  class="zone"
+  [class.empty]="!items().length"
+  [class.can-drop]="acceptsDrag()"
+  [class.drop-here]="indicatorIndex() !== -1"
+  [attr.data-zone]="parentId() ?? 'root'"
+  (dragover)="onDragOver($event)"
+  (drop)="onDrop($event)">
+  @for (node of items(); track node.id; let i = $index; let first = $first; let last = $last) {
+    @if (indicatorIndex() === i) {
+      <div class="indicator"></div>
+    }
+    <div
+      class="node"
+      draggable="true"
+      [attr.data-node-id]="node.id"
+      [attr.data-type]="node.type"
+      [class.selected]="store.selectedId() === node.id"
+      [class.container]="isContainer(node.type)"
+      [class.control]="isControl(node.type)"
+      [class.dragged]="store.dragging()?.kind === 'node' && $any(store.dragging()).id === node.id"
+      (dragstart)="onDragStart($event, node)"
+      (dragend)="onDragEnd($event)"
+      (click)="select($event, node)">
+      <div class="head">
+        <nz-icon class="grip" nzType="holder" />
+        <nz-icon class="type" [nzType]="typeIcon(node.type)" />
+        <span class="title">
+          {{ title(node) }}
+          @if (node.required) {
+            <span class="req" title="Required">*</span>
+          }
+        </span>
+        @if (isControl(node.type)) {
+          <code class="name" title="Property name">{{ node.name }}</code>
+        }
+        <span class="badge">{{ typeLabel(node.type) }}</span>
+        @if (hasRule(node)) {
+          <span class="badge rule" nz-tooltip [nzTooltipTitle]="ruleText(node)"><nz-icon nzType="branches" /></span>
+        }
+        @if (node.ui?.options?.readonly) {
+          <span class="badge" title="Read only"><nz-icon nzType="lock" /></span>
+        }
+        <span class="actions">
+          <button type="button" title="Move up" [disabled]="first" (click)="$event.stopPropagation(); store.moveBy(node.id, -1)">
+            <nz-icon nzType="arrow-up" />
+          </button>
+          <button type="button" title="Move down" [disabled]="last" (click)="$event.stopPropagation(); store.moveBy(node.id, 1)">
+            <nz-icon nzType="arrow-down" />
+          </button>
+          <button type="button" title="Duplicate" (click)="$event.stopPropagation(); store.duplicate(node.id)">
+            <nz-icon nzType="copy" />
+          </button>
+          <button type="button" class="danger" title="Delete" data-test="delete" (click)="$event.stopPropagation(); store.remove(node.id)">
+            <nz-icon nzType="delete" />
+          </button>
+        </span>
+      </div>
+
+      @if (isControl(node.type) && node.type !== "array") {
+        <div class="body">
+          @if (node.ui?.description) {
+            <div class="desc">{{ node.ui.description }}</div>
+          }
+          <fb-control-mock [node]="node" />
+        </div>
+      }
+
+      @if (isContainer(node.type)) {
+        <div class="children" [class.array]="node.type === 'array'">
+          @if (node.ui?.description && !isControl(node.type)) {
+            <div class="desc">{{ node.ui.description }}</div>
+          }
+          <fb-node-list [parent]="node" [items]="node.children || []" [horizontal]="node.type === 'horizontal'" />
+          @if (node.type === "tabs" || node.type === "stepper") {
+            <button type="button" class="add-category" (click)="$event.stopPropagation(); store.addCategory(node.id)">
+              <nz-icon nzType="plus" /> Add {{ node.type === "stepper" ? "step" : "tab" }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+  @if (indicatorIndex() === items().length) {
+    <div class="indicator"></div>
+  }
+  @if (!items().length) {
+    <div class="placeholder">
+      <nz-icon nzType="plus-circle" />
+      {{ emptyText() }}
+    </div>
+  }
+</div>

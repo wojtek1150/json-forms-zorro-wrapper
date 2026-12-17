@@ -14,6 +14,7 @@ export const APP_ROUTES: Routes = [
   },
   {
     loadComponent: () => import('./builder-page/builder-page.component').then(c => c.BuilderPageComponent),
+    providers: [{ provide: JFZImageRendererService, useClass: ImageRendererService }],
     path: 'builder',
   },
   {
