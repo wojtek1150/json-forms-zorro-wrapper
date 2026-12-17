@@ -1,5 +1,6 @@
-<nz-layout class="layout">
-  <nz-sider [nzWidth]="350">
+<div class="docs">
+  <aside class="sider">
+    <div class="sider-title"><nz-icon nzType="read" /> Documentation</div>
     <ul nz-menu nzMode="inline">
       <li nz-menu-group nzTitle="General">
         <ul>
@@ -60,10 +61,10 @@
         </ul>
       </li>
     </ul>
-  </nz-sider>
-  <nz-layout class="right-layout">
-    <nz-content>
+  </aside>
+  <div class="content">
+    <article class="page site-card">
       <router-outlet></router-outlet>
-    </nz-content>
-  </nz-layout>
-</nz-layout>
+    </article>
+  </div>
+</div>

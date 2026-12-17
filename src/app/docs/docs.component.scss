@@ -1,14 +1,85 @@
 :host {
   display: block;
-  height: 100%;
 }
 
-.layout {
-  min-height: calc(100vh - 80px);
+.docs {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  min-height: calc(100vh - var(--site-header-height));
 }
 
-.right-layout {
-  margin-left: 350px;
+// ==================== SIDEBAR ====================
+
+.sider {
+  position: sticky;
+  top: var(--site-header-height);
+  height: calc(100vh - var(--site-header-height));
+  overflow: auto;
+  background: var(--site-surface);
+  border-right: 1px solid var(--site-border);
+  padding: 18px 10px 40px;
+
+  ul[nz-menu] {
+    border-inline-end: none !important;
+    border-right: none !important;
+    background: transparent;
+  }
+
+  ::ng-deep {
+    .ant-menu-item-group-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--site-text-subtle);
+      padding: 16px 12px 6px !important;
+    }
+
+    .ant-menu-item {
+      height: 34px !important;
+      line-height: 34px !important;
+      margin: 1px 0 !important;
+      width: 100% !important;
+      border-radius: 8px;
+      padding-left: 12px !important;
+      font-size: 13.5px;
+      color: #374151;
+
+      &::after {
+        display: none;
+      }
+
+      &:hover {
+        background: #f3f4f6;
+      }
+    }
+
+    .ant-menu-item-selected {
+      background: var(--site-primary-soft) !important;
+      color: var(--site-primary);
+      font-weight: 500;
+    }
+
+    .ant-tag {
+      margin-right: 0;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 18px;
+    }
+  }
+}
+
+.sider-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 0 12px 6px;
+
+  nz-icon {
+    color: var(--site-primary);
+  }
 }
 
 .with-tag {
@@ -18,50 +89,119 @@
   gap: 8px;
 }
 
-nz-sider {
-  overflow: auto;
-  top:65px; 
-  bottom: 0;
-  position: fixed;
-  left: 0;
-  background: #fff;
-  padding: 10px 0 40px;
-  display: flex;
-  flex-direction: column;
+// ==================== CONTENT ====================
 
-  ::ng-deep .ant-layout-sider-children{
-    flex:1 ;
-    height: auto
-  }
+.content {
+  padding: 28px 32px 64px;
+  min-width: 0;
 }
 
-nz-content {
-  padding: 24px;
-  background: #fff;
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px 44px 48px;
 
   ::ng-deep {
-    line-height: 1.75em;
+    line-height: 1.7;
+    color: #1f2937;
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--site-border);
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-top: 2.4em;
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-top: 28px;
+    }
+
+    p {
+      margin-top: 22px;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    a {
+      font-weight: 500;
+    }
+
+    ul li {
+      margin: 4px 0;
+    }
 
     .editor {
       display: block;
       width: 100%;
-      height: 200px;
-      border: 1px solid #ccc;
-      margin: 1em 0;
+      height: 220px;
+      border: 1px solid var(--site-border-strong);
+      border-radius: var(--site-radius-sm);
+      overflow: hidden;
+      margin: 12px 0 16px;
     }
 
-    pre, table td code {
-      margin: 0 1px;
-      padding: 0.2em 0.4em;
-      font-size: .9em;
-      background: #f2f4f5;
-      border: 1px solid rgba(0, 0, 0, .06);
-      border-radius: 3px;
+    jsonforms {
+      display: block;
+      padding: 20px 24px 4px;
+      margin: 12px 0 8px;
+      border: 1px dashed var(--site-border-strong);
+      border-radius: var(--site-radius-sm);
+      background: #fcfcfd;
+    }
+
+    pre {
+      padding: 12px 14px;
+      font-size: 12.5px;
+      background: #f6f8fa;
+      border: 1px solid var(--site-border);
+      border-radius: var(--site-radius-sm);
+      overflow: auto;
+    }
+
+    :not(pre) > code {
+      padding: 0.15em 0.4em;
+      font-size: 0.86em;
+      background: #f3f4f6;
+      border: 1px solid var(--site-border);
+      border-radius: 4px;
+    }
+
+    .ant-table {
+      border: 1px solid var(--site-border);
+      border-radius: var(--site-radius-sm);
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .ant-table-thead > tr > th {
+      background: #f9fafb;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--site-text-muted);
+    }
+
+    table td:first-child {
+      font-family: var(--site-mono);
+      font-size: 13px;
+      white-space: nowrap;
     }
 
     table td:nth-child(3) code {
       color: #c41d7f;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .required::after {
@@ -71,35 +211,28 @@ nz-content {
 
     .flex {
       display: flex;
+      gap: 16px;
 
       & > * {
         flex: 1;
-        margin-right: 15px;
-
-        &:last-child {
-          margin-right: 0;
-        }
+        min-width: 0;
       }
     }
 
-    h2 {
-      margin-top: 3em;
-    }
-
-    h3, p {
-      margin-top: 30px;
-      font-weight: bold;
+    nz-alert {
+      display: block;
+      margin: 16px 0;
     }
 
     quill-editor p {
       margin-top: 0;
-      font-weight: normal
+      font-weight: normal;
     }
 
     article {
-      padding-bottom: 30px;
-      border-bottom: 1px solid #ccc;
-      margin-bottom: 30px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--site-border);
+      margin-bottom: 32px;
 
       &:last-of-type {
         border-bottom: 0;
@@ -109,5 +242,27 @@ nz-content {
         margin-top: 0;
       }
     }
+  }
+}
+
+@media (max-width: 960px) {
+  .docs {
+    grid-template-columns: 1fr;
+  }
+
+  .sider {
+    position: static;
+    height: auto;
+    max-height: 280px;
+    border-right: none;
+    border-bottom: 1px solid var(--site-border);
+  }
+
+  .content {
+    padding: 16px;
+  }
+
+  .page {
+    padding: 24px 20px;
   }
 }
