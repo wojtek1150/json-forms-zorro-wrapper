@@ -1,0 +1,85 @@
+// Shared styles of the form builder inspector (global to keep component style budgets small)
+.fb-field {
+  margin-bottom: 12px;
+
+  > label,
+  .fb-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #4b5563;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+}
+
+.fb-help {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.fb-error {
+  font-size: 11px;
+  color: #ff4d4f;
+  margin-top: 3px;
+}
+
+.fb-row {
+  display: flex;
+  gap: 8px;
+
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.fb-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #374151;
+}
+
+.fb-section {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  margin: 18px 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:first-child {
+    margin-top: 4px;
+  }
+}
+
+.fb-code {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.fb-full {
+  width: 100%;
+}
+
+.fb-muted {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+.fb-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}

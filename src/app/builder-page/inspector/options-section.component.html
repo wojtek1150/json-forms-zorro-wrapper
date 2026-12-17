@@ -1,0 +1,388 @@
+@let n = node();
+@let opt = o();
+
+@if (isChoice()) {
+  <div class="fb-section">Options</div>
+  @if (!opt["dictionaryKey"]) {
+    <fb-choices-editor [node]="n" />
+  } @else {
+    <div class="fb-muted">
+      Options come from
+      <code>config.{{ n.type === "multiselect" ? "multiselectExternalDictionary" : "selectExternalDictionary" }}.{{ opt["dictionaryKey"] }}</code> -
+      edit them in Form settings → Config.
+    </div>
+  }
+  @if (n.type === "select" || n.type === "multiselect") {
+    <div class="fb-row" style="margin-top: 12px">
+      <div class="fb-field">
+        <label>External dictionary key</label>
+        <nz-select
+          class="fb-full"
+          nzAllowClear
+          nzShowSearch
+          nzMode="default"
+          [ngModel]="opt['dictionaryKey'] ?? null"
+          (ngModelChange)="setDictionary($event)"
+          nzPlaceHolder="(schema enum)">
+          @for (key of dictionaryKeys(); track key) {
+            <nz-option [nzValue]="key" [nzLabel]="key" />
+          }
+        </nz-select>
+        <input
+          nz-input
+          nzSize="small"
+          style="margin-top: 4px"
+          placeholder="new key + Enter"
+          #newKey
+          (keyup.enter)="setDictionary(newKey.value); newKey.value = ''" />
+      </div>
+      <div class="fb-field">
+        <label>labelKey</label>
+        <input nz-input placeholder="label" [ngModel]="opt['labelKey'] ?? ''" (ngModelChange)="set('labelKey', $event)" />
+        <div class="fb-help">For enums of objects.</div>
+      </div>
+    </div>
+  }
+  @if (n.type === "multiselect") {
+    <div class="fb-field">
+      <label>Max visible tags (nzMaxTagCount)</label>
+      <nz-input-number class="fb-full" [nzMin]="0" [ngModel]="opt['nzMaxTagCount']" (ngModelChange)="setNumber('nzMaxTagCount', $event)" />
+    </div>
+  }
+}
+
+@switch (n.type) {
+  @case ("textarea") {
+    <div class="fb-section">Textarea</div>
+    <div class="fb-row">
+      <div class="fb-field">
+        <label>Min rows</label>
+        <nz-input-number class="fb-full" [nzMin]="1" [ngModel]="opt['minRows']" (ngModelChange)="setNumber('minRows', $event)" />
+      </div>
+      <div class="fb-field">
+        <label>Max rows</label>
+        <nz-input-number class="fb-full" [nzMin]="1" [ngModel]="opt['maxRows']" (ngModelChange)="setNumber('maxRows', $event)" />
+      </div>
+    </div>
+  }
+  @case ("password") {
+    <div class="fb-section">Input</div>
+    <div class="fb-field">
+      <label>HTML input type (options.format)</label>
+      <nz-select class="fb-full" [ngModel]="opt['format'] ?? 'password'" (ngModelChange)="set('format', $event)">
+        @for (t of ["password", "text", "tel", "url", "email"]; track t) {
+          <nz-option [nzValue]="t" [nzLabel]="t" />
+        }
+      </nz-select>
+    </div>
+  }
+  @case ("text") {
+    <div class="fb-section">Input</div>
+    <div class="fb-field">
+      <label>HTML input type (options.format)</label>
+      <nz-select
+        class="fb-full"
+        nzAllowClear
+        nzPlaceHolder="text"
+        [ngModel]="opt['format'] ?? null"
+        (ngModelChange)="set('format', $event ?? undefined)">
+        @for (t of ["tel", "url", "email", "password", "color"]; track t) {
+          <nz-option [nzValue]="t" [nzLabel]="t" />
+        }
+      </nz-select>
+    </div>
+  }
+  @case ("date") {
+    <ng-container [ngTemplateOutlet]="dateTpl" />
+  }
+  @case ("datetime") {
+    <ng-container [ngTemplateOutlet]="dateTpl" />
+  }
+  @case ("dateRange") {
+    <ng-container [ngTemplateOutlet]="dateTpl" />
+  }
+  @case ("wysiwyg") {
+    <div class="fb-section">Rich text editor</div>
+    <label class="fb-switch">
+      <span>Validate plain text copy (withStringValidation)</span>
+      <nz-switch [ngModel]="!!opt['withStringValidation']" (ngModelChange)="set('withStringValidation', $event || undefined)" />
+    </label>
+    <div class="fb-help" style="margin-top: -6px; margin-bottom: 10px">
+      Stores plain text in <code>{{ n.name }}_plain_text</code> so you can validate its length in the schema.
+    </div>
+    <div class="fb-field">
+      <label>Toolbar (Quill modules.toolbar)</label>
+      <fb-json-field [value]="opt['toolbar']" placeholder='[["bold", "italic"], ["link"]]' (valueChange)="set('toolbar', $event)" />
+    </div>
+    <div class="fb-field">
+      <label>Allowed formats</label>
+      <fb-json-field [value]="opt['formats']" placeholder='["bold", "italic", "link"]' (valueChange)="set('formats', $event)" />
+    </div>
+  }
+  @case ("mention") {
+    <div class="fb-section">Mention</div>
+    <div class="fb-field">
+      <label>Dictionary key (config.mentionDictionary)</label>
+      <nz-select class="fb-full" nzShowSearch [ngModel]="opt['mentionKey'] ?? null" (ngModelChange)="setMentionKey($event)">
+        @for (key of mentionKeys(); track key) {
+          <nz-option [nzValue]="key" [nzLabel]="key" />
+        }
+      </nz-select>
+      <input
+        nz-input
+        nzSize="small"
+        style="margin-top: 4px"
+        placeholder="new key + Enter"
+        #mk
+        (keyup.enter)="setMentionKey(mk.value); mk.value = ''" />
+    </div>
+    <div class="fb-field">
+      <label>Returned value</label>
+      <nz-select class="fb-full" [ngModel]="opt['returnValueKey'] ?? 'email'" (ngModelChange)="set('returnValueKey', $event)">
+        <nz-option nzValue="email" nzLabel="email" />
+        <nz-option nzValue="name" nzLabel="name" />
+        <nz-option nzValue="all" nzLabel="all (whole object)" />
+      </nz-select>
+    </div>
+  }
+  @case ("image") {
+    <div class="fb-section">Upload</div>
+    <div class="fb-field">
+      <label>Upload URL</label>
+      <input nz-input [ngModel]="opt['uploadUrl'] ?? ''" (ngModelChange)="set('uploadUrl', $event)" />
+      <div class="fb-help">Required by the renderer tester. Upload is handled by JFZImageRendererService.</div>
+    </div>
+    <div class="fb-field">
+      <label>Delete URL</label>
+      <input nz-input [ngModel]="opt['deleteUrl'] ?? ''" (ngModelChange)="set('deleteUrl', $event)" />
+    </div>
+    <div class="fb-field">
+      <label>Hint</label>
+      <input nz-input [ngModel]="opt['hint'] ?? ''" (ngModelChange)="set('hint', $event)" />
+    </div>
+    <div class="fb-row">
+      <div class="fb-field">
+        <label>Min width</label>
+        <nz-input-number class="fb-full" [ngModel]="opt['minImageWidth']" (ngModelChange)="setNumber('minImageWidth', $event)" nzPlaceHolder="300" />
+      </div>
+      <div class="fb-field">
+        <label>Min height</label>
+        <nz-input-number
+          class="fb-full"
+          [ngModel]="opt['minImageHeight']"
+          (ngModelChange)="setNumber('minImageHeight', $event)"
+          nzPlaceHolder="300" />
+      </div>
+    </div>
+    <div class="fb-row">
+      <div class="fb-field">
+        <label>Max width</label>
+        <nz-input-number class="fb-full" [ngModel]="opt['maxImageWidth']" (ngModelChange)="setNumber('maxImageWidth', $event)" nzPlaceHolder="9999" />
+      </div>
+      <div class="fb-field">
+        <label>Max height</label>
+        <nz-input-number
+          class="fb-full"
+          [ngModel]="opt['maxImageHeight']"
+          (ngModelChange)="setNumber('maxImageHeight', $event)"
+          nzPlaceHolder="9999" />
+      </div>
+    </div>
+    <div class="fb-field">
+      <label>Max size (MB)</label>
+      <nz-input-number class="fb-full" [ngModel]="opt['maxImageSizeMB']" (ngModelChange)="setNumber('maxImageSizeMB', $event)" nzPlaceHolder="8" />
+    </div>
+    <div class="fb-field">
+      <label>Allowed MIME types</label>
+      <nz-select
+        class="fb-full"
+        nzMode="tags"
+        nzPlaceHolder="image/jpeg, image/png, image/gif"
+        [ngModel]="opt['allowedExtensions'] || []"
+        (ngModelChange)="set('allowedExtensions', $event?.length ? $event : undefined)" />
+    </div>
+  }
+  @case ("googlePlaces") {
+    <div class="fb-section">Google Places</div>
+    <div class="fb-field">
+      <label>Country restriction field</label>
+      <nz-select
+        class="fb-full"
+        nzAllowClear
+        nzShowSearch
+        [ngModel]="opt['countryRestrictionField'] ?? null"
+        (ngModelChange)="set('countryRestrictionField', $event ?? undefined)">
+        @for (name of fieldScopes(); track name) {
+          <nz-option [nzValue]="name" [nzLabel]="name" />
+        }
+      </nz-select>
+      <div class="fb-help">Property holding ISO country code used to restrict suggestions.</div>
+    </div>
+    <label class="fb-switch">
+      <span>Store place id ({{ n.name }}PlaceId)</span>
+      <nz-switch [ngModel]="opt['withPlaceId'] !== false" (ngModelChange)="set('withPlaceId', $event)" />
+    </label>
+    <label class="fb-switch">
+      <span>Store state ({{ n.name }}State)</span>
+      <nz-switch [ngModel]="!!opt['withState']" (ngModelChange)="set('withState', $event || undefined)" />
+    </label>
+    <div class="fb-help">Preview requires a valid JZW_GOOGLE_PLACES_API_KEY provider.</div>
+  }
+  @case ("countryIso") {
+    <div class="fb-section">Countries</div>
+    <div class="fb-field">
+      <label>ISO property suffix (isoKey)</label>
+      <input nz-input [ngModel]="opt['isoKey'] ?? ''" placeholder="Iso" (ngModelChange)="set('isoKey', $event)" />
+      <div class="fb-help">
+        ISO code is stored in <code>{{ n.name }}{{ opt["isoKey"] || "Iso" }}</code
+        >.
+      </div>
+    </div>
+    <div class="countries">
+      @for (c of countries(); track $index; let i = $index) {
+        <div class="fb-row country">
+          <input nz-input nzSize="small" placeholder="Country" [ngModel]="c.country" (ngModelChange)="setCountry(i, 'country', $event)" />
+          <input nz-input nzSize="small" placeholder="ISO" style="flex: 0 0 64px" [ngModel]="c.iso" (ngModelChange)="setCountry(i, 'iso', $event)" />
+          <button nz-button nzSize="small" nzType="text" nzDanger style="flex: 0 0 auto" (click)="removeCountry(i)">
+            <nz-icon nzType="close" />
+          </button>
+        </div>
+      }
+    </div>
+    <div class="fb-actions">
+      <button nz-button nzSize="small" nzType="dashed" (click)="addCountry()"><nz-icon nzType="plus" /> Add country</button>
+    </div>
+  }
+  @case ("array") {
+    <div class="fb-section">Repeater</div>
+    <p class="fb-muted">
+      Drop controls (and layouts) into the repeater on the canvas. They build <code>items</code> schema and the <code>options.detail</code> UI schema
+      of a single list item.
+    </p>
+  }
+  @case ("stepper") {
+    <div class="fb-section">Stepper</div>
+    <label class="fb-switch">
+      <span>Show navigation buttons</span>
+      <nz-switch [ngModel]="!!opt['showNavButtons']" (ngModelChange)="set('showNavButtons', $event)" />
+    </label>
+    <div class="fb-field">
+      <label>Direction</label>
+      <nz-select class="fb-full" [ngModel]="opt['stepperDirection'] ?? 'vertical'" (ngModelChange)="set('stepperDirection', $event)">
+        <nz-option nzValue="vertical" nzLabel="vertical" />
+        <nz-option nzValue="horizontal" nzLabel="horizontal" />
+      </nz-select>
+    </div>
+    <div class="fb-row">
+      <div class="fb-field">
+        <label>Previous label</label>
+        <input nz-input [ngModel]="opt['previousLabel'] ?? ''" placeholder="Previous" (ngModelChange)="setStepperOption('previousLabel', $event)" />
+      </div>
+      <div class="fb-field">
+        <label>Next label</label>
+        <input nz-input [ngModel]="opt['nextLabel'] ?? ''" placeholder="Next" (ngModelChange)="setStepperOption('nextLabel', $event)" />
+      </div>
+    </div>
+    <div class="fb-field">
+      <label>Submit label (last step)</label>
+      <input nz-input [ngModel]="opt['submitLabel'] ?? ''" placeholder="Submit" (ngModelChange)="setStepperOption('submitLabel', $event)" />
+    </div>
+  }
+  @case ("tabs") {
+    <div class="fb-section">Tabs</div>
+    <p class="fb-muted">
+      Each "Tab / Step" child is rendered as a tab. Use the "Add tab" button on the canvas or drop "Tab / Step" from the palette.
+    </p>
+  }
+  @case ("slider") {
+    <div class="fb-section">Slider</div>
+    <p class="fb-muted">Set minimum, maximum, step and default in the Validation tab.</p>
+  }
+}
+
+@if (hasNoOptions() && !isChoice()) {
+  <p class="fb-muted" style="margin-top: 12px">No renderer specific options for this element. You can still add any custom option in the JSON tab.</p>
+}
+
+<ng-template #dateTpl>
+  <div class="fb-section">Date picker</div>
+  <div class="fb-row">
+    <div class="fb-field">
+      <label>Display format</label>
+      <nz-select
+        class="fb-full"
+        nzShowSearch
+        [nzDropdownMatchSelectWidth]="false"
+        [ngModel]="opt['dateFormat'] ?? 'yyyy-MM-dd'"
+        (ngModelChange)="set('dateFormat', $event)">
+        @for (f of dateFormats; track f) {
+          <nz-option [nzValue]="f" [nzLabel]="f" />
+        }
+        @if (opt["dateFormat"] && !dateFormats.includes(opt["dateFormat"])) {
+          <nz-option [nzValue]="opt['dateFormat']" [nzLabel]="opt['dateFormat']" />
+        }
+      </nz-select>
+    </div>
+    <div class="fb-field">
+      <label>Save format</label>
+      <nz-select
+        class="fb-full"
+        [nzDropdownMatchSelectWidth]="false"
+        [ngModel]="opt['saveFormat'] ?? ''"
+        (ngModelChange)="set('saveFormat', $event || undefined)">
+        @for (f of saveFormats; track f) {
+          <nz-option [nzValue]="f" [nzLabel]="f || 'ISO string (default)'" />
+        }
+        @if (opt["saveFormat"] && !saveFormats.includes(opt["saveFormat"])) {
+          <nz-option [nzValue]="opt['saveFormat']" [nzLabel]="opt['saveFormat']" />
+        }
+      </nz-select>
+    </div>
+  </div>
+  <div class="fb-field">
+    <label>Custom format</label>
+    <div class="fb-row">
+      <input
+        nz-input
+        nzSize="small"
+        placeholder="display format + Enter"
+        #df
+        (keyup.enter)="set('dateFormat', df.value || undefined); df.value = ''" />
+      <input nz-input nzSize="small" placeholder="save format + Enter" #sf (keyup.enter)="set('saveFormat', sf.value || undefined); sf.value = ''" />
+    </div>
+    <div class="fb-help">date-fns tokens, e.g. <code>dd MMM yyyy</code>.</div>
+  </div>
+  <label class="fb-switch">
+    <span>Show time</span>
+    <nz-switch [ngModel]="!!opt['showTime']" (ngModelChange)="set('showTime', $event || undefined)" />
+  </label>
+  <label class="fb-switch">
+    <span>Disable past dates</span>
+    <nz-switch [ngModel]="!!opt['disablePastDates']" (ngModelChange)="set('disablePastDates', $event || undefined)" />
+  </label>
+  @if (n.type !== "dateRange") {
+    <div class="fb-row">
+      <div class="fb-field">
+        <label>Min date</label>
+        <input nz-input type="date" [ngModel]="opt['minDate'] ?? ''" (ngModelChange)="set('minDate', $event)" />
+      </div>
+      <div class="fb-field">
+        <label>Max date</label>
+        <input nz-input type="date" [ngModel]="opt['maxDate'] ?? ''" (ngModelChange)="set('maxDate', $event)" />
+      </div>
+    </div>
+    <div class="fb-section">Custom functions</div>
+    <div class="fb-field">
+      <label>disabledDateFnKey</label>
+      <input nz-input placeholder="e.g. onlyWorkdays" [ngModel]="opt['disabledDateFnKey'] ?? ''" (ngModelChange)="set('disabledDateFnKey', $event)" />
+    </div>
+    <div class="fb-field">
+      <label>disabledTimeFnKey</label>
+      <input nz-input placeholder="e.g. officeHours" [ngModel]="opt['disabledTimeFnKey'] ?? ''" (ngModelChange)="set('disabledTimeFnKey', $event)" />
+      <div class="fb-help">
+        Functions are referenced by key from <code>config.disabledDateFn</code> / <code>config.disabledTimeFn</code>. Stubs are generated in the
+        Angular code export.
+      </div>
+    </div>
+  }
+</ng-template>

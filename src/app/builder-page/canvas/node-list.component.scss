@@ -1,0 +1,298 @@
+:host {
+  display: block;
+}
+
+.zone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: 6px;
+  padding: 6px;
+  border: 1px dashed transparent;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+:host(.root) > .zone {
+  min-height: calc(100% - 4px);
+  padding: 4px 2px 80px;
+}
+
+:host(.horizontal) > .zone {
+  flex-direction: row;
+  align-items: stretch;
+
+  > .node {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.zone.can-drop {
+  border-color: #b6d4fe;
+  background: rgba(22, 119, 255, 0.03);
+}
+
+.zone.drop-here {
+  border-color: #1677ff;
+  background: rgba(22, 119, 255, 0.06);
+}
+
+.zone.empty {
+  justify-content: center;
+}
+
+.placeholder {
+  color: #9ca3af;
+  font-size: 12px;
+  text-align: center;
+  padding: 10px;
+  pointer-events: none;
+
+  nz-icon {
+    margin-right: 4px;
+  }
+}
+
+:host(.root) > .zone > .placeholder {
+  padding: 120px 20px;
+  font-size: 14px;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+}
+
+// zero size indicator so the layout does not jump while dragging
+.indicator {
+  position: relative;
+  height: 0;
+  margin: -4px 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -2px;
+    height: 4px;
+    border-radius: 2px;
+    background: #1677ff;
+    box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.2);
+  }
+}
+
+:host(.horizontal) > .zone > .indicator {
+  height: auto;
+  width: 0;
+  margin: 0 -4px;
+
+  &::before {
+    top: 0;
+    bottom: 0;
+    left: -2px;
+    right: auto;
+    width: 4px;
+    height: auto;
+  }
+}
+
+.node {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    border-color: #91caff;
+  }
+
+  &.selected {
+    border-color: #1677ff;
+    box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.18);
+  }
+
+  &.dragged {
+    opacity: 0.4;
+  }
+
+  &.container {
+    background: #f8fafc;
+    border-left: 3px solid #94a3b8;
+  }
+
+  &.container.selected {
+    border-left-color: #1677ff;
+  }
+
+  &[data-type='array'] {
+    border-left-color: #a855f7;
+  }
+
+  &[data-type='category'] {
+    border-left-color: #14b8a6;
+  }
+
+  &[data-type='tabs'],
+  &[data-type='stepper'] {
+    border-left-color: #f59e0b;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+  min-height: 34px;
+  cursor: grab;
+}
+
+.grip {
+  color: #9ca3af;
+}
+
+.type {
+  color: #1677ff;
+}
+
+.title {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.req {
+  color: #ff4d4f;
+  margin-left: 2px;
+}
+
+.name {
+  font-size: 11px;
+  color: #6b7280;
+  background: #f3f4f6;
+  border-radius: 3px;
+  padding: 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.badge {
+  font-size: 10px;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0 6px;
+  white-space: nowrap;
+  background: #fff;
+}
+
+.badge.rule {
+  color: #d97706;
+  border-color: #fcd34d;
+}
+
+.actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  padding: 1px;
+  z-index: 2;
+
+  button {
+    border: none;
+    background: transparent;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #6b7280;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover:not(:disabled) {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    &.danger:hover {
+      background: #fff1f0;
+      color: #ff4d4f;
+    }
+  }
+}
+
+.node:hover > .head > .actions,
+.node.selected > .head > .actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+// narrow columns of horizontal layouts - keep only the title
+:host(.horizontal) > .zone > .node > .head {
+  > .name,
+  > .badge:not(.rule) {
+    display: none;
+  }
+}
+
+.body {
+  padding: 0 10px 10px 30px;
+}
+
+.desc {
+  font-size: 12px;
+  color: #8c8c8c;
+  margin-bottom: 4px;
+}
+
+.children {
+  padding: 0 8px 8px 8px;
+
+  > .desc {
+    padding-left: 22px;
+  }
+}
+
+.children.array {
+  background: repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(168, 85, 247, 0.03) 8px, rgba(168, 85, 247, 0.03) 16px);
+}
+
+.add-category {
+  margin: 4px 6px 0;
+  border: 1px dashed #d1d5db;
+  background: #fff;
+  border-radius: 4px;
+  font-size: 12px;
+  padding: 2px 10px;
+  cursor: pointer;
+  color: #4b5563;
+
+  &:hover {
+    border-color: #1677ff;
+    color: #1677ff;
+  }
+}

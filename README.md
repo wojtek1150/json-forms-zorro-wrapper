@@ -4,6 +4,16 @@
 
 [https://wojtek1150.github.io/json-forms-zorro-wrapper/](https://wojtek1150.github.io/json-forms-zorro-wrapper/)
 
+## Form builder
+
+Build forms visually at [https://wojtek1150.github.io/json-forms-zorro-wrapper/builder](https://wojtek1150.github.io/json-forms-zorro-wrapper/builder):
+
+- drag & drop controls and layouts (groups, cards, columns, tabs, stepper, repeaters) - every element starts with sensible defaults
+- edit labels, property names, validation, renderer options, conditional rules (SHOW / HIDE / ENABLE / DISABLE) or raw JSON
+- live preview with data and validation errors
+- export `schema.json`, `uischema.json`, `config.json`, `data.json`, a `form.json` bundle or a ready Angular component
+- import a bundle (or any schema + UI schema) to keep editing an existing form; work is auto-saved in the browser
+
 ## Documentation
 
 See documentation at [Plugion homepage](https://wojtek1150.github.io/json-forms-zorro-wrapper/docs)

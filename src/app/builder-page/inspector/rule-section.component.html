@@ -1,0 +1,111 @@
+@let n = node();
+<label class="fb-switch">
+  <span>Conditional logic (rule)</span>
+  <nz-switch data-test="rule-enable" [ngModel]="!!rule()" (ngModelChange)="enable($event)" />
+</label>
+<p class="fb-help">Show, hide, enable or disable this element depending on values of other fields.</p>
+
+@if (rule()) {
+  <nz-segmented
+    class="fb-full"
+    style="margin: 8px 0 12px"
+    [nzOptions]="['Visual', 'JSON']"
+    [ngModel]="advanced() ? 'JSON' : 'Visual'"
+    (ngModelChange)="setMode($event === 'JSON' || $event === 1 ? 1 : 0)" />
+
+  @if (!advanced() && simple(); as s) {
+    <div class="fb-field">
+      <label>Effect</label>
+      <nz-select class="fb-full" data-test="rule-effect" [ngModel]="s.effect" (ngModelChange)="setEffect($event)">
+        @for (e of effects; track e.value) {
+          <nz-option [nzValue]="e.value" [nzLabel]="e.label" />
+        }
+      </nz-select>
+    </div>
+
+    @if (s.conditions.length > 1) {
+      <div class="fb-field">
+        <label>Combine conditions</label>
+        <nz-select class="fb-full" [ngModel]="s.combinator" (ngModelChange)="setCombinator($event)">
+          <nz-option nzValue="AND" nzLabel="All conditions match (AND)" />
+          <nz-option nzValue="OR" nzLabel="Any condition matches (OR)" />
+        </nz-select>
+      </div>
+    }
+
+    @for (c of s.conditions; track $index; let i = $index; let last = $last) {
+      <div class="condition">
+        <div class="condition-head">
+          <nz-select nzShowSearch nzPlaceHolder="Field" data-test="rule-field" [ngModel]="c.scope || null" (ngModelChange)="setField(i, $event)">
+            @for (f of fields(); track f.scope) {
+              <nz-option [nzValue]="f.scope" [nzLabel]="f.label + ' (' + f.name + ')'" />
+            }
+            @if (c.scope && !fieldOf(c.scope)) {
+              <nz-option [nzValue]="c.scope" [nzLabel]="c.scope + ' (missing)'" />
+            }
+          </nz-select>
+          @if (s.conditions.length > 1) {
+            <button nz-button nzType="text" nzSize="small" nzDanger (click)="removeCondition(i)"><nz-icon nzType="close" /></button>
+          }
+        </div>
+        <nz-select class="fb-full" data-test="rule-operator" [ngModel]="c.op" (ngModelChange)="setOperator(i, $event)">
+          @for (op of operatorsFor(c.scope); track op.value) {
+            <nz-option [nzValue]="op.value" [nzLabel]="op.label" />
+          }
+        </nz-select>
+        @switch (operatorMeta(c.op).needsValue) {
+          @case ("single") {
+            @if (valuesOf(c.scope).length) {
+              <nz-select class="fb-full" data-test="rule-value" [ngModel]="c.value" (ngModelChange)="setValue(i, $event)">
+                @for (v of valuesOf(c.scope); track $index) {
+                  <nz-option [nzValue]="v" [nzLabel]="label(v)" />
+                }
+              </nz-select>
+            } @else if (isNumeric(c.scope)) {
+              <nz-input-number class="fb-full" [ngModel]="c.value" (ngModelChange)="setValue(i, $event)" />
+            } @else {
+              <input nz-input data-test="rule-value" placeholder="value" [ngModel]="c.value ?? ''" (ngModelChange)="setValue(i, $event)" />
+            }
+          }
+          @case ("list") {
+            <nz-select
+              class="fb-full"
+              [nzMode]="valuesOf(c.scope).length ? 'multiple' : 'tags'"
+              nzPlaceHolder="values"
+              [ngModel]="c.value || []"
+              (ngModelChange)="setValue(i, $event)">
+              @for (v of valuesOf(c.scope); track $index) {
+                <nz-option [nzValue]="v" [nzLabel]="label(v)" />
+              }
+            </nz-select>
+          }
+          @case ("number") {
+            <nz-input-number class="fb-full" [ngModel]="c.value" (ngModelChange)="setValue(i, $event ?? 0)" />
+          }
+          @case ("text") {
+            <input nz-input class="fb-code" placeholder="regex" [ngModel]="c.value ?? ''" (ngModelChange)="setValue(i, $event)" />
+          }
+        }
+      </div>
+      @if (!last) {
+        <div class="join">{{ s.combinator }}</div>
+      }
+    }
+    <button nz-button nzSize="small" nzType="dashed" (click)="addCondition()"><nz-icon nzType="plus" /> Add condition</button>
+
+    <label class="fb-switch" style="margin-top: 16px">
+      <span>Required while visible / enabled</span>
+      <nz-switch [ngModel]="s.required" (ngModelChange)="setRequired($event)" />
+    </label>
+    <p class="fb-help">Sets <code>rule.required</code> - shows the required marker when the rule effect is active (SHOW / ENABLE).</p>
+    @if (!fields().length) {
+      <p class="fb-error">Add other controls to the form to reference them in conditions.</p>
+    }
+  } @else {
+    <fb-json-field testId="rule-json" [value]="rule()" [minRows]="8" (valueChange)="applyJson($event)" />
+    <p class="fb-help">
+      Any JsonForms rule: <code>{{ "{" }} effect, condition {{ "}" }}</code> with LEAF, schema based, AND / OR conditions. Scopes are relative to the
+      {{ fields().length ? "current data object" : "form root" }}.
+    </p>
+  }
+}
