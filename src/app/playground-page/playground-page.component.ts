@@ -20,36 +20,15 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { FormsModule } from '@angular/forms';
 import { NzCodeEditorModule } from 'ng-zorro-antd/code-editor';
 import { wysiwygForm } from './schemas/wysiwyg-form';
+import { NzTabsModule } from 'ng-zorro-antd/tabs';
+import { NzIconModule } from 'ng-zorro-antd/icon';
+import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-playground-page',
   templateUrl: './playground-page.component.html',
-  styles: [
-    `
-      :host {
-        display: block;
-        padding: 24px;
-      }
-
-      nz-select {
-        width: 100%;
-        margin-bottom: 20px;
-      }
-
-      h2 {
-        margin: 0;
-      }
-
-      .editor {
-        display: block;
-        width: 100%;
-        height: 350px;
-        border: 2px solid #ccc;
-        margin: 1em 0;
-      }
-    `,
-  ],
-  imports: [NzFormModule, NzSelectModule, FormsModule, NzCodeEditorModule, JsonFormsZorroModule],
+  styleUrls: ['./playground-page.component.scss'],
+  imports: [NzFormModule, NzSelectModule, FormsModule, NzCodeEditorModule, JsonFormsZorroModule, NzTabsModule, NzIconModule, JsonPipe],
 })
 export class PlaygroundPageComponent {
   renderers: JsonFormsRendererRegistryEntry[] = ngZorroRenderers;
@@ -72,6 +51,9 @@ export class PlaygroundPageComponent {
     { label: 'Wysiwyg Form', value: 'wysiwygForm' },
   ];
   loading: boolean;
+  data: any = {};
+  errors: any[] = [];
+  parseError: string | null = null;
 
   log(type: string, $event: any) {
     console.log('======' + type + '======');
@@ -80,13 +62,28 @@ export class PlaygroundPageComponent {
   }
 
   updateSchema($event: any) {
-    this.schema = null;
-    this.schema = JSON.parse($event);
+    const value = this.parse($event, 'Schema');
+    if (value) {
+      this.schema = value;
+    }
   }
 
   updateUiSchema($event: any) {
-    this.uischema = null;
-    this.uischema = JSON.parse($event);
+    const value = this.parse($event, 'UI schema');
+    if (value) {
+      this.uischema = value;
+    }
+  }
+
+  private parse(text: string, source: string): any {
+    try {
+      const value = JSON.parse(text);
+      this.parseError = null;
+      return value;
+    } catch (e) {
+      this.parseError = `${source}: ${(e as Error).message}`;
+      return null;
+    }
   }
 
   selectTemplate(template: string) {
@@ -120,6 +117,8 @@ export class PlaygroundPageComponent {
         this.uischema = uischema;
         break;
     }
+    this.data = {};
+    this.parseError = null;
     this.updateSchemaCode();
   }
 
@@ -135,7 +134,9 @@ export class PlaygroundPageComponent {
   }
 
   updateConfig($event: any) {
-    this.jsonformsConfig = jsonformsConfig;
-    this.jsonformsConfig = JSON.parse($event);
+    const value = this.parse($event, 'Config');
+    if (value) {
+      this.jsonformsConfig = value;
+    }
   }
 }

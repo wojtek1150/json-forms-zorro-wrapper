@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NzLayoutModule } from 'ng-zorro-antd/layout';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { NzTagComponent } from 'ng-zorro-antd/tag';
@@ -8,6 +8,6 @@ import { NzTagComponent } from 'ng-zorro-antd/tag';
   selector: 'app-docs',
   templateUrl: './docs.component.html',
   styleUrls: ['./docs.component.scss'],
-  imports: [NzLayoutModule, NzMenuModule, RouterLink, RouterOutlet, NzTagComponent],
+  imports: [NzMenuModule, NzIconModule, RouterLink, RouterOutlet, NzTagComponent],
 })
 export class DocsComponent {}

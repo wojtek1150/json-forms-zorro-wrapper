@@ -1,31 +1,90 @@
-<nz-alert nzDescription="npm run install @wojtek1150/jsonforms-zorro-wrapper" nzMessage="Instalation" nzShowIcon nzType="info"></nz-alert>
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="site-eyebrow"><nz-icon nzType="thunderbolt" /> Angular · ng-zorro · JSON Schema</span>
+      <h1>Dynamic forms from JSON, <span class="accent">rendered with ng-zorro</span></h1>
+      <p class="lead">
+        Describe data with JSON Schema, layout with a UI schema and get validated, accessible ng-zorro forms - wizards, repeaters and conditional
+        logic included.
+      </p>
+      <div class="install" (click)="copyInstall()" title="Click to copy">
+        <span class="prompt">$</span>
+        <code>{{ installCommand }}</code>
+        <nz-icon nzType="copy" class="copy" />
+      </div>
+      <div class="cta">
+        <a nz-button nzType="primary" nzSize="large" routerLink="/builder"><nz-icon nzType="build" /> Open form builder</a>
+        <a nz-button nzSize="large" routerLink="/docs"><nz-icon nzType="read" /> Read the docs</a>
+        <a nz-button nzType="text" nzSize="large" routerLink="/playground" class="ghost"><nz-icon nzType="code" /> Playground</a>
+      </div>
+    </div>
+    <div class="features">
+      @for (feature of features; track feature.title) {
+        <div class="feature">
+          <span class="feature-icon"><nz-icon [nzType]="feature.icon" /></span>
+          <div>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.text }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
 
-<nz-tabs nzTabPosition="left">
-  <nz-tab [nzTitle]="titleTemplate">
-    <ng-template #titleTemplate>
-      <nz-icon nzType="check-circle" />
-      DEMO
-    </ng-template>
-    <jsonforms
-      (dataChange)="log($event)"
-      [(data)]="formData"
-      [config]="jsonformsConfig"
-      [renderers]="renderers"
-      [schema]="schema"
-      [uischema]="uischema"
-      (submitted)="onSubmit($event)"
-      (canceled)="onCancel()"></jsonforms>
-  </nz-tab>
-  <nz-tab nzTitle="Form Data">
-    <pre><code>{{formData | json }}</code></pre>
-  </nz-tab>
-  <nz-tab nzTitle="HTML">
-    <pre><code>{{html}}</code></pre>
-  </nz-tab>
-  <nz-tab nzTitle="Schema">
-    <pre><code>{{schema | json }}</code></pre>
-  </nz-tab>
-  <nz-tab nzTitle="UI Schema">
-    <pre><code>{{uischema | json }}</code></pre>
-  </nz-tab>
-</nz-tabs>
+<section class="demo">
+  <div class="demo-head">
+    <div>
+      <span class="site-eyebrow">Live demo</span>
+      <h2>Personal details form</h2>
+      <p>Everything below is rendered from the JSON shown in the other tabs.</p>
+    </div>
+  </div>
+
+  <div class="site-card demo-card">
+    <nz-tabs [nzAnimated]="false">
+      <nz-tab [nzTitle]="titleTemplate">
+        <ng-template #titleTemplate><nz-icon nzType="eye" /> Form</ng-template>
+        <div class="form-wrap">
+          <jsonforms
+            (dataChange)="log($event)"
+            [(data)]="formData"
+            [config]="jsonformsConfig"
+            [renderers]="renderers"
+            [schema]="schema"
+            [uischema]="uischema"
+            (submitted)="onSubmit($event)"
+            (canceled)="onCancel()"></jsonforms>
+        </div>
+      </nz-tab>
+      <nz-tab nzTitle="Form data">
+        <ng-template nz-tab>
+          <pre class="code"><code>{{ formData | json }}</code></pre>
+        </ng-template>
+      </nz-tab>
+      <nz-tab nzTitle="HTML">
+        <ng-template nz-tab>
+          <pre class="code"><code>{{ html }}</code></pre>
+        </ng-template>
+      </nz-tab>
+      <nz-tab nzTitle="Schema">
+        <ng-template nz-tab>
+          <pre class="code"><code>{{ schema | json }}</code></pre>
+        </ng-template>
+      </nz-tab>
+      <nz-tab nzTitle="UI schema">
+        <ng-template nz-tab>
+          <pre class="code"><code>{{ uischema | json }}</code></pre>
+        </ng-template>
+      </nz-tab>
+    </nz-tabs>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>MIT licensed · Made by Wojciech Parys</span>
+  <span>
+    Built on <a href="https://jsonforms.io" target="_blank" rel="noopener">JSON Forms</a> and
+    <a href="https://ng.ant.design" target="_blank" rel="noopener">NG-ZORRO</a>
+  </span>
+</footer>

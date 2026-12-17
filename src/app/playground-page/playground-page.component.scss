@@ -1,0 +1,174 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--site-header-height));
+  padding: 20px 24px 24px;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 4px 0 0;
+  }
+}
+
+.template {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--site-text-muted);
+  font-size: 13px;
+
+  nz-select {
+    width: 280px;
+  }
+}
+
+.grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.pane {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  nz-tabs {
+    flex: 1;
+    min-height: 0;
+  }
+
+  ::ng-deep {
+    .ant-tabs {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ant-tabs-nav {
+      padding: 0 16px;
+      margin-bottom: 0;
+    }
+
+    .ant-tabs-content-holder {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .ant-tabs-content,
+    .ant-tabs-tabpane {
+      height: 100%;
+    }
+  }
+}
+
+.editors ::ng-deep .ant-tabs-nav {
+  background: #1e1e1e;
+  border-bottom: none;
+
+  &::before {
+    border-bottom: none !important;
+  }
+
+  .ant-tabs-tab {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: #7dd3fc !important;
+  }
+
+  .ant-tabs-ink-bar {
+    background: #7dd3fc;
+  }
+}
+
+.editors {
+  background: #1e1e1e;
+  border-color: #1e1e1e;
+}
+
+.editor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  border-radius: 0;
+}
+
+.parse-error {
+  padding: 8px 16px;
+  font-size: 12.5px;
+  color: #fecaca;
+  background: #7f1d1d;
+  font-family: var(--site-mono);
+}
+
+.form {
+  padding: 20px 24px;
+}
+
+.data {
+  padding: 16px 20px;
+
+  h4 {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--site-text-muted);
+    margin: 8px 0 6px;
+  }
+
+  pre {
+    margin: 0 0 16px;
+    padding: 12px;
+    background: #f6f8fa;
+    border: 1px solid var(--site-border);
+    border-radius: var(--site-radius-sm);
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 1000px) {
+  :host {
+    height: auto;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editor {
+    height: 420px;
+  }
+}
+
+.count {
+  display: inline-block;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  text-align: center;
+  color: #fff;
+  background: #ff4d4f;
+}

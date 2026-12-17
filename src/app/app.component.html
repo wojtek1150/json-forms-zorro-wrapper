@@ -1,31 +1,55 @@
-<nz-layout class="layout">
-  <nz-header>
-    <div class="logo">JsonForms <span>for ng-zorro</span></div>
-    <ul nz-menu nzMode="horizontal" nzTheme="dark">
-      <li nz-menu-item nzMatchRouter nzMatchRouterExact routerLink="/demo">Demo</li>
-      <li nz-menu-item nzMatchRouter routerLink="/docs">Docs</li>
-      <li nz-menu-item nzMatchRouter routerLink="/playground">Playground</li>
-      <li class="beta" nz-menu-item nzMatchRouter routerLink="/builder">
-        <nz-ribbon nzText="BETA">Builder</nz-ribbon>
-      </li>
-    </ul>
-    <div class="right">
-      <a href="https://github.com/wojtek1150/json-forms-zorro-wrapper" target="_blank" title="View project on GitHub">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" routerLink="/demo" aria-label="JsonForms for ng-zorro - home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28">
+          <rect width="32" height="32" rx="8" fill="#1677ff" />
+          <rect x="7" y="8" width="18" height="3" rx="1.5" fill="#fff" />
+          <rect x="7" y="14.5" width="12" height="3" rx="1.5" fill="#fff" opacity="0.85" />
+          <rect x="7" y="21" width="15" height="3" rx="1.5" fill="#fff" opacity="0.65" />
+        </svg>
+      </span>
+      <span class="wordmark">JsonForms</span>
+      <span class="for">for ng-zorro</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <a routerLink="/demo" routerLinkActive="active">Demo</a>
+      <a routerLink="/docs" routerLinkActive="active">Docs</a>
+      <a routerLink="/playground" routerLinkActive="active">Playground</a>
+      <a routerLink="/builder" routerLinkActive="active">
+        Builder
+        <span class="new">New</span>
+      </a>
+    </nav>
+
+    <div class="actions">
+      <span class="version" title="Current library version">v{{ version }}</span>
+      <a
+        class="icon-link"
+        href="https://github.com/wojtek1150/json-forms-zorro-wrapper"
+        target="_blank"
+        rel="noopener"
+        title="View project on GitHub"
+        aria-label="GitHub">
         <nz-icon nzTheme="outline" nzType="github" />
       </a>
-      <a href="https://www.npmjs.com/package/@wojtek1150/jsonforms-zorro-wrapper" target="_blank" title="NPM repo">
-        <nz-icon>
-          <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M71.609 112.569v286.649h143.432v-215.040h71.608v215.040h71.608v-286.649h-286.649zM430.080 40.96v430.080h-430.080v-430.080h430.080z"></path>
-          </svg>
-        </nz-icon>
+      <a
+        class="icon-link"
+        href="https://www.npmjs.com/package/@wojtek1150/jsonforms-zorro-wrapper"
+        target="_blank"
+        rel="noopener"
+        title="NPM package"
+        aria-label="NPM package">
+        <svg viewBox="0 0 512 512" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path
+            d="M71.609 112.569v286.649h143.432v-215.040h71.608v215.040h71.608v-286.649h-286.649zM430.080 40.96v430.080h-430.080v-430.080h430.080z"></path>
+        </svg>
       </a>
     </div>
-  </nz-header>
-  <nz-content>
-    <div class="inner-content">
-      <router-outlet></router-outlet>
-    </div>
-  </nz-content>
-</nz-layout>
+  </div>
+</header>
+
+<main class="site-main">
+  <router-outlet></router-outlet>
+</main>
