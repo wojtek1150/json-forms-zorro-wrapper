@@ -77,14 +77,26 @@ export const exportContent = (store: BuilderStore, kind: ExportKind): string => 
       @if (editing()) {
         <nz-code-editor
           class="editor"
-          [nzEditorOption]="{ language: current().language, readOnly: false, minimap: { enabled: false } }"
+          [nzEditorOption]="{
+            language: current().language,
+            readOnly: false,
+            minimap: { enabled: false },
+            automaticLayout: true,
+            scrollBeyondLastLine: false,
+          }"
           [(ngModel)]="draft"
         />
       } @else {
         @for (k of [kind()]; track k) {
           <nz-code-editor
             class="editor"
-            [nzEditorOption]="{ language: current().language, readOnly: true, minimap: { enabled: false } }"
+            [nzEditorOption]="{
+              language: current().language,
+              readOnly: true,
+              minimap: { enabled: false },
+              automaticLayout: true,
+              scrollBeyondLastLine: false,
+            }"
             [ngModel]="content()"
           />
         }
@@ -117,7 +129,9 @@ export const exportContent = (store: BuilderStore, kind: ExportKind): string => 
         position: relative;
       }
       .editor {
-        height: 100%;
+        position: absolute;
+        inset: 0;
+        display: block;
       }
       .fallback {
         display: none;

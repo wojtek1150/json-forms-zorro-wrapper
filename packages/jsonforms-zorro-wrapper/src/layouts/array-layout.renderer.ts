@@ -80,6 +80,9 @@ import { NzIconDirective } from 'ng-zorro-antd/icon';
   imports: [NgClass, NzBadgeComponent, NzButtonComponent, NzIconDirective, DescriptionRenderer, JsonFormsOutlet],
 })
 export class ArrayLayoutRenderer extends JsonFormsAbstractControl<StatePropsOfArrayLayout> implements OnInit, OnDestroy {
+  // label is rendered as plain text - keep the "*" suffix from config.showRequiredAsterisk
+  protected override readonly hasRequiredMarker = false;
+
   addTooltip: string;
   addAriaLabel: string;
   noDataMessage: string;

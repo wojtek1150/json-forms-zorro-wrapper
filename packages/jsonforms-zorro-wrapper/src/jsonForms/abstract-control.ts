@@ -28,6 +28,11 @@ export abstract class JsonFormsAbstractControl<
   label: string;
   placeholder: string;
   required: boolean;
+  /**
+   * True when the renderer marks required fields itself (nz-form-label with nzRequired).
+   * Then `config.showRequiredAsterisk` must not append another "*" to the label text.
+   */
+  protected readonly hasRequiredMarker: boolean = true;
   hideColonInLabel: boolean;
   showValidationStatus: boolean;
   description: string;
@@ -100,7 +105,7 @@ export abstract class JsonFormsAbstractControl<
       next: (state: JsonFormsState) => {
         const props = this.mapToProps(state);
         const { data, enabled, errors, label, required, schema, rootSchema, visible, path, config, errorKeys } = props;
-        this.label = computeLabel(label, required, config ? !config.showRequiredAsterisk : true);
+        this.label = computeLabel(label, required, this.hasRequiredMarker || !config?.showRequiredAsterisk);
         this.config = config;
         this.data = data;
         this.error = errors;

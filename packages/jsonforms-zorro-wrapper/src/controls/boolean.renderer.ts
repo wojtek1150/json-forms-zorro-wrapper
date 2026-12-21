@@ -51,6 +51,9 @@ import { ReactiveFormsModule } from '@angular/forms';
   ],
 })
 export class BooleanControlRenderer extends JsonFormsControl {
+  // label is rendered as plain text - keep the "*" suffix from config.showRequiredAsterisk
+  protected override readonly hasRequiredMarker = false;
+
   constructor(jsonformsService: JsonFormsAngularService, changeDetectorRef: ChangeDetectorRef) {
     super(jsonformsService, changeDetectorRef);
   }
