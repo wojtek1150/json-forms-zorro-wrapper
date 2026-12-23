@@ -49,13 +49,13 @@ let eating = false;
 function dragFood(b) { b.onpointerdown = (e) => { const x0 = e.clientX, y0 = e.clientY; let g = null; const mv = (m) => { if (!g && y0 - m.clientY > 14) { g = h(`<div class="drag">${ik(b.dataset.f, 86)}</div>`); document.body.append(g); try { b.setPointerCapture(e.pointerId); } catch { /* wskaźnik już puszczony */ } } if (g) { g.style.left = `${m.clientX}px`; g.style.top = `${m.clientY}px`; const [hx, hy] = world.project(world.headPos()); world.pet.mouthT = Math.hypot(m.clientX - hx, m.clientY - hy) < 130 ? 0.9 : 0.2; lookAt_(m.clientX, m.clientY); } }, up = (m) => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', cn); world.pet.mouthT = 0; if (g) { g.remove(); const [hx, hy] = world.project(world.headPos()); if (Math.hypot(m.clientX - hx, m.clientY - hy) < 170) feed(b.dataset.f); } else if (Math.hypot(m.clientX - x0, m.clientY - y0) < 10) feed(b.dataset.f); }, cn = () => { g?.remove(); world.pet.mouthT = 0; b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); }; b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', cn, { once: true }); }; b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') feed(b.dataset.f); }; }
 async function feed(id) {
   if (eating) return; if (s().needs.glod >= 98) { world.pet.play('no', 1.1); return say('Brzuszek pełny po same uszy!'); }
-  if (!game.eat(id)) return; eating = true; const P = world.pet, o = world.prop(id); o.scale.setScalar(1.15); o.position.set(-0.02, -0.02, 0.12); o.rotation.set(1.6, 0, 0); P.holder.add(o); const a = P.play('eat', 2.7); game.save(); refresh();
-  for (let i = 0; i < 3; i++) { await wait(620); play.crunch(); world.burst('crumb', P.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.08, 0.62)), 5, { s: 0.055, v: 0.6, up: 0.7, g: -4, d: 0.6 }); o.scale.multiplyScalar(0.78); }
+  if (!game.eat(id)) return; eating = true; const P = world.pet, o = world.prop(id); o.scale.setScalar(1.55); o.position.set(0, -0.14, 0.84); P.bones.head.add(o); const a = P.play('eat', 2.7); game.save(); refresh();
+  for (let i = 0; i < 3; i++) { await wait(620); play.crunch(); world.burst('crumb', P.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.08, 0.62)), 5, { s: 0.055, v: 0.6, up: 0.7, g: -4, d: 0.6 }); o.scale.multiplyScalar(0.74); o.position.y += 0.035; o.position.z -= 0.03; }
   await a; o.removeFromParent(); eating = false; world.burst('heart', world.headPos(), 6, { s: 0.2, g: 0.2, up: 0.9 }); play.happy(); say(FOOD.find((f) => f.id === id).fun > 9 ? 'Pychota! Jeszcze!' : 'Mniam, dziękuję!'); P.play('love', 1.6);
 }
 // ---------- kąpiel ----------
 const bath = { soap: 0, busy: false };
-function scrub(p) { const B = world.suds, b = B.find((x) => !x.visible) || B[Math.floor(Math.random() * B.length)]; b.visible = true; b.position.copy(p).add(new THREE.Vector3((Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.1, -0.08)); b.userData = { s: 0.08 + Math.random() * 0.09, k: 0, t: 1 }; const was = bath.soap; bath.soap = Math.min(1, bath.soap + 0.045); world.foamK = bath.soap; play.bubble(); if (Math.random() < 0.6) world.burst('bub', p, 2, { s: 0.16, g: 0.5, up: 0.6, v: 0.5, d: 1.8 }); if (was < 1 && bath.soap >= 1) { say('Ile piany! Teraz prysznic!'); play.good(); tray(); } }
+function scrub(p) { if (p.y < 0.95) return; const B = world.suds, b = B.find((x) => !x.visible) || B[Math.floor(Math.random() * B.length)]; b.visible = true; b.position.copy(p).add(new THREE.Vector3((Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.1, -0.08)); b.userData = { s: 0.08 + Math.random() * 0.09, k: 0, t: 1 }; const was = bath.soap; bath.soap = Math.min(1, bath.soap + 0.045); world.foamK = bath.soap; play.bubble(); if (Math.random() < 0.6) world.burst('bub', p, 2, { s: 0.16, g: 0.5, up: 0.6, v: 0.5, d: 1.8 }); if (was < 1 && bath.soap >= 1) { say('Ile piany! Teraz prysznic!'); play.good(); tray(); } }
 function rinse(now) { for (const b of world.suds || []) { b.userData.t = 0; if (now) { b.visible = false; b.userData.k = 0; } } if (now) { bath.soap = 0; world.foamK = 0; if (world.pet) world.pet.u.uWet.value = 0; } }
 async function shower() {
   if (bath.busy) return; if (bath.soap < 1) return say('Najpierw piana! Pocieraj mnie palcem.'); bath.busy = true; const P = world.pet; P.play('love', 2.6); const drops = setInterval(() => { world.burst('bub', new THREE.Vector3((Math.random() - 0.5) * 0.8, 3.7, 0.3), 5, { s: 0.10, g: -9, up: -1, v: 0.5, d: 0.75 }); play.splash(); }, 110);
@@ -101,10 +101,11 @@ function second(dt) {
 }
 
 // ---------- zdarzenia gry ----------
-game.addEventListener('level', (e) => { const { lv, coins } = e.data; setTimeout(() => { play.level(); confetti(90); modal(`<h2>Poziom ${lv}!</h2>${ik('hat_crown', 120)}<div class="got"><span>${ik('t_moneta', 40)}${coins}</span></div><p>Zajrzyj do sklepu i minigier, bo mogły się odblokować nowe rzeczy.</p><button class="btn full honey" data-x>Hurra!</button>`, { onClose: () => { flyCoins(8); refresh(); } }); }, 1500); });
+let ups = null; game.addEventListener('level', (e) => { ups = { lv: e.data.lv, coins: (ups?.coins || 0) + e.data.coins }; setTimeout(levelUp, 1500); });
+function levelUp() { if (!ups || !ready || anyOpen() || world.own || app.pause) return; const { lv, coins } = ups; ups = null; { play.level(); confetti(90); modal(`<h2>Poziom ${lv}!</h2>${ik('hat_crown', 120)}<div class="got"><span>${ik('t_moneta', 40)}${coins}</span></div><p>Zajrzyj do sklepu i minigier, bo mogły się odblokować nowe rzeczy.</p><button class="btn full honey" data-x>Hurra!</button>`, { onClose: () => { flyCoins(8); refresh(); } }); } }
 game.addEventListener('badge', (e) => toast(e.data.icon, `Odznaka: ${e.data.name}`, `+${e.data.coins} monet`)); game.addEventListener('quest', (e) => { toast(e.data.icon, 'Misja wykonana!', `${e.data.text}. +${e.data.coins} monet`); });
 for (const n of ['coins', 'xp']) game.addEventListener(n, () => { $('#ile').textContent = s().coins; $('#xp').style.width = `${(s().xp / game.xpNeed()) * 100}%`; $('#lv').textContent = s().lv; });
-onLayers({ change: (n) => { $('#hud').classList.toggle('mini', n > 0); if (!n && ready) refresh(); } });
+onLayers({ hold: () => app.pause || !!$('.task'), change: (n) => { $('#hud').classList.toggle('mini', n > 0); if (!n && ready) { refresh(); setTimeout(levelUp, 500); } } });
 addEventListener('resize', () => world.resize()); addEventListener('pagehide', () => ready && game.save()); document.addEventListener('visibilitychange', () => { if (!ready) return; if (document.hidden) game.save(); else { game.catchUp(); last = performance.now(); refresh(); } }); setInterval(() => ready && game.save(), 12000);
 addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -131,4 +132,4 @@ async function begin() {
     for (const r of ['kuchnia', 'lazienka', 'sypialnia', 'ogrod']) await world.room3d(r, false); world.room3d('sypialnia', true);
   } catch (e) { console.error(e); $('#stan').textContent = 'Nie udało się wczytać gry. Sprawdź internet i odśwież stronę.'; }
 })();
-void esc;
+if ('serviceWorker' in navigator && !window.claude && /^https:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -81,9 +81,9 @@ export class World {
   headPos() { return this.pet.bones.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.45, 0.6)); }
 
   // Dokąd trafia palec: części ciała jako proste kule (tanie i odporne na futro)
-  setInset(px) { this.insT = Math.max(px, this.wide ? 40 : Math.min(120, innerHeight * 0.14)); }
+  setInset(px) { this.side = innerWidth >= 900; this.sideT = this.side && px > 0 ? innerWidth * 0.165 : 0; this.insT = this.side ? 40 : Math.max(px, Math.min(120, innerHeight * 0.14)); }   // na szerokim ekranie panel stoi z boku
   // Gry 3D przejmują scenę: dom znika, zwierzak przechodzi do ich grupy
-  enter(group, look, fov = () => 30) { this.own = true; this.gfov = fov; this.resize(); this.home.visible = false; this.insT = this.ins = 0; this.cam.clearViewOffset(); this.scene.add(group); group.add(this.pet.root); this.saved = this.look; this.scene.background = new THREE.Color(look.bg); this.scene.fog = look.fog ? new THREE.Fog(look.bg, ...look.fog) : null; this.night = false; this.light({ ...ROOMS.ogrod, ...look }); }
+  enter(group, look, fov = () => 30) { this.own = true; this.gfov = fov; this.resize(); this.home.visible = false; this.insT = this.ins = this.sideT = this.sx = 0; this.cam.clearViewOffset(); this.scene.add(group); group.add(this.pet.root); this.saved = this.look; this.scene.background = new THREE.Color(look.bg); this.scene.fog = look.fog ? new THREE.Fog(look.bg, ...look.fog) : null; this.night = false; this.light({ ...ROOMS.ogrod, ...look }); }
   leave(group) { this.own = false; this.scene.remove(group); this.home.add(this.pet.root); this.home.visible = true; this.scene.fog = null; const P = this.pet; P.mode = 'idle'; P.yaw = 0; P.yawCur = 0; P.air = 0; P.stop(); P.root.scale.setScalar(1); P.root.rotation.set(0, 0, 0); this.sun.target.position.set(0, 0, 0); this.cam.up.set(0, 1, 0); this.resize(); group.traverse((o) => { if (o.userData.own) { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); } }); }
   hit(x, y) {
     const n = new THREE.Vector2((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1), rc = (this.rc ??= new THREE.Raycaster()); rc.setFromCamera(n, this.cam); const B = this.pet.bones, p = new THREE.Vector3(); let best = null;
@@ -96,7 +96,7 @@ export class World {
 
   update(dt) {
     const k = 1 - Math.exp(-dt * 5); this.par.lerp(this.parT, k); this.zoom += (this.zoomT - this.zoom) * k; this.lift += (this.liftT - this.lift) * k;
-    if (!this.own) { this.cam.position.set(this.par.x * 0.55, CAM.y + this.par.y * 0.22 + this.lift, 10.5 / this.zoom); this.cam.lookAt(this.par.x * 0.10, AIM.y + this.lift + this.shiftY, 0); this.ins = (this.ins || 0) + ((this.insT || 0) - (this.ins || 0)) * (1 - Math.exp(-dt * 7)); if (this.ins > 1) this.cam.setViewOffset(innerWidth, innerHeight, 0, this.ins / 2, innerWidth, innerHeight); else if (this.cam.view?.enabled) this.cam.clearViewOffset(); }
+    if (!this.own) { this.cam.position.set(this.par.x * 0.55, CAM.y + this.par.y * 0.22 + this.lift, 10.5 / this.zoom); this.cam.lookAt(this.par.x * 0.10, AIM.y + this.lift + this.shiftY, 0); this.ins = (this.ins || 0) + ((this.insT || 0) - (this.ins || 0)) * (1 - Math.exp(-dt * 7)); this.sx = (this.sx || 0) + ((this.sideT || 0) - (this.sx || 0)) * (1 - Math.exp(-dt * 7)); if (this.ins > 1 || this.sx > 1) this.cam.setViewOffset(innerWidth, innerHeight, this.sx, this.ins / 2, innerWidth, innerHeight); else if (this.cam.view?.enabled) this.cam.clearViewOffset(); }
     if (this.mixing) { const u = this.mesh.material.uniforms.mix_; u.value = Math.min(1, u.value + dt * 1.1); if (u.value === 1) this.mixing = false; } if (this.ltK < 1) this.applyLight(1 - Math.exp(-dt * 3));
     this.pet.update(dt); const P = this.pet;
     if (this.floor.visible) { const h = P.offCur.y; this.blob.material.opacity = clamp(1 - h * 1.4, 0.2, 1); const s = 1 + h * 0.5; this.blob.scale.set(s, s, 1); this.blob.position.x = P.root.position.x + P.offCur.x; }

@@ -1,1 +1,4 @@
 __pycache__/
+*.blend
+assets/*.png
+!assets/ikona-512.png
