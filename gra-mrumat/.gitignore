@@ -1,4 +1,4 @@
 __pycache__/
+node_modules/
 *.blend
-assets/*.png
-!assets/ikona-512.png
+*.glb

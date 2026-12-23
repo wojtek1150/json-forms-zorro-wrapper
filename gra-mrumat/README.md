@@ -29,12 +29,14 @@ Three.js 0.186.1 i krój Fredoka wczytują się z CDN. Po wystawieniu przez HTTP
 ## Odtworzenie grafiki
 
 ```bash
-cd gra-mrumat/tools/blender
-pip install bpy==5.2.6 numpy scipy scikit-image pillow   # Python 3.13
-python pet.py kotek ../../assets && python pet.py rys ../../assets
-python items.py ../../assets && python ikony.py ../../assets
-python pokoje.py salon ../../assets 1 64            # także kuchnia, lazienka, sypialnia, ogrod
-python pokoje.py sypialnia ../../assets 1 64 noc    # wersja nocna, także ogrod
+cd gra-mrumat/tools/blender && mkdir -p /tmp/mrumat
+pip install bpy==5.2.6 numpy scipy scikit-image pillow      # Python 3.13
+python pet.py kotek /tmp/mrumat && python pet.py rys /tmp/mrumat
+python items.py /tmp/mrumat && python ikony.py /tmp/mrumat
+python pokoje.py salon /tmp/mrumat 1 64                     # także kuchnia, lazienka, sypialnia, ogrod
+python pokoje.py sypialnia /tmp/mrumat 1 64 noc             # wersja nocna, także ogrod
+cd .. && npm i --no-save @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions
+node pakuj.mjs /tmp/mrumat ../assets && cp /tmp/mrumat/*.webp /tmp/mrumat/ikony.json ../assets/
 ```
 
-Skrypty zostawiają obok gotowych plików także robocze `.blend` i `.png`, których gra nie używa.
+Modele trafiają do gry jako JSON z zakodowanym GLB, bo nie każdy hosting serwuje pliki `.glb`.

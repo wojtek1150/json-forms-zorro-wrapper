@@ -1,9 +1,9 @@
 // Scena: pokoje z rzutowaną teksturą, kamera, światło, cząsteczki, zwierzak.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadModel } from './model.js';
 import { Pet } from './pet.js';
 
-const GL = new GLTFLoader(), TL = new THREE.TextureLoader(), A = 'assets/', clamp = THREE.MathUtils.clamp;
+const TL = new THREE.TextureLoader(), A = 'assets/', clamp = THREE.MathUtils.clamp;
 export const ROOMS = {
   salon:     { name: 'Pokój',     sun: 2.0, sunC: '#ffe9c8', hemi: 2.15, sky: '#fff6ea', gnd: '#e8a06c', shadow: 0.30, tint: 1 },
   kuchnia:   { name: 'Kuchnia',   sun: 2.0, sunC: '#fff0d0', hemi: 2.15, sky: '#fff8e8', gnd: '#c9d9b8', shadow: 0.26, tint: 1 },
@@ -27,15 +27,15 @@ export class World {
   }
 
   async load(kind, onp) {
-    let done = 0; const urls = [`${kind}.glb`, `${kind}-maska.webp`, 'rekwizyty.glb', 'akcesoria.glb', 'salon.glb', 'salon.webp'], tick = (x) => { onp?.(++done / urls.length); return x; };
-    const [pg, pm, pr, ak] = await Promise.all([...urls.map((u) => (u.endsWith('glb') ? GL : TL).loadAsync(A + u).then(tick))]);
+    let done = 0; const urls = [`${kind}.json`, `${kind}-maska.webp`, 'rekwizyty.json', 'akcesoria.json', 'salon.json', 'salon.webp'], tick = (x) => { onp?.(++done / urls.length); return x; };
+    const [pg, pm, pr, ak] = await Promise.all([...urls.map((u) => (u.endsWith('json') ? loadModel(A + u) : TL.loadAsync(A + u)).then(tick))]);
     for (const o of [...pr.scene.children]) this.props[o.name] = o; for (const o of [...ak.scene.children]) this.wearables[o.name] = o;
     for (const g of [pr.scene, ak.scene]) g.traverse((o) => { if (o.isMesh) { o.material.metalness = 0; if ((o.parent?.name || '').startsWith('p_chmura') || o.name.startsWith('p_chmura')) { o.material.emissive.set('#dfeeff'); o.material.emissiveIntensity = 0.42; } if (o.material.opacity < 1) { o.material.transparent = true; o.material.depthWrite = false; o.renderOrder = 40; } } });
     this.kind = kind; this.pet = new Pet(pg, pm, { shells: this.shells() }); this.home.add(this.pet.root);
     this.quilt = this.prop('t_koldra'); this.quilt.visible = false; this.home.add(this.quilt); this.ball = this.prop('t_pilka'); this.ball.visible = false; this.ball.scale.setScalar(1.55); this.ball.traverse((o) => (o.castShadow = true)); this.home.add(this.ball);
     this.buildFoam();
   }
-  async setKind(kind) { if (kind === this.kind) return; const [g, m] = await Promise.all([GL.loadAsync(`${A}${kind}.glb`), TL.loadAsync(`${A}${kind}-maska.webp`)]); const old = this.pet; this.pet = new Pet(g, m, { shells: this.shells() }); this.kind = kind; old.root.removeFromParent(); this.home.add(this.pet.root); }
+  async setKind(kind) { if (kind === this.kind) return; const [g, m] = await Promise.all([loadModel(`${A}${kind}.json`), TL.loadAsync(`${A}${kind}-maska.webp`)]); const old = this.pet; this.pet = new Pet(g, m, { shells: this.shells() }); this.kind = kind; old.root.removeFromParent(); this.home.add(this.pet.root); }
   prop(n) { const o = this.props[n].clone(); return o; }
   dress(on) { for (const [sl, bone] of [['hat', 'head'], ['gl', 'head'], ['nk', 'chest'], ['bk', 'chest']]) this.pet.wear(sl, on[sl] ? this.wearables[on[sl]].clone() : null, bone); }
 
@@ -46,7 +46,7 @@ export class World {
   // Pokój = lekka bryła, na którą rzutujemy gotowy render z tej samej kamery.
   async room3d(id, night) {
     const key = id + (night ? '-noc' : ''), t = (f, srgb = true) => (this.tex[f] ??= TL.loadAsync(A + f).then((x) => { x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; x.generateMipmaps = false; x.minFilter = THREE.LinearFilter; return x; }));
-    this.rooms[id] ??= GL.loadAsync(`${A}${id}.glb`).then((g) => { let m; g.scene.traverse((o) => { if (o.isMesh) m = o; }); m.geometry.computeBoundingSphere(); m.frustumCulled = false; const u = { tA: { value: null }, tB: { value: null }, mix_: { value: 0 }, mask: { value: null }, tint: { value: new THREE.Color('#fff') }, pm: { value: new THREE.Matrix4().multiplyMatrices(this.proj.projectionMatrix, this.proj.matrixWorldInverse) }, pic: { value: null }, dim: { value: 1 } };
+    this.rooms[id] ??= loadModel(`${A}${id}.json`).then((g) => { let m; g.scene.traverse((o) => { if (o.isMesh) m = o; }); m.geometry.computeBoundingSphere(); m.frustumCulled = false; const u = { tA: { value: null }, tB: { value: null }, mix_: { value: 0 }, mask: { value: null }, tint: { value: new THREE.Color('#fff') }, pm: { value: new THREE.Matrix4().multiplyMatrices(this.proj.projectionMatrix, this.proj.matrixWorldInverse) }, pic: { value: null }, dim: { value: 1 } };
       m.material = new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, vertexShader: 'uniform mat4 pm; varying vec4 c; void main(){ c = pm*vec4(position,1.); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
         fragmentShader: 'uniform sampler2D tA,tB,mask; uniform float mix_,dim; uniform vec3 tint; varying vec4 c; void main(){ vec2 u = clamp(c.xy/c.w*.5+.5, .002, .998); vec3 a = mix(texture2D(tA,u).rgb, texture2D(tB,u).rgb, mix_); float m = texture2D(mask,u).r; float l = dot(a,vec3(.3,.59,.11)); a = mix(a, tint.r+tint.g+tint.b > 2.99 ? a : l*1.12*tint, m); gl_FragColor = vec4(a*dim,1.);\n#include <colorspace_fragment>\n }' });
       m.material.toneMapped = false; return m; });
