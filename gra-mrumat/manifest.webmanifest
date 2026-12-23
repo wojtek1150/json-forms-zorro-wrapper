@@ -1,0 +1,1 @@
+{ "name": "Mrumat – kot, który liczy", "short_name": "Mrumat", "lang": "pl", "start_url": "./index.html", "display": "standalone", "orientation": "portrait", "background_color": "#0f6f73", "theme_color": "#0f6f73", "icons": [{ "src": "assets/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }

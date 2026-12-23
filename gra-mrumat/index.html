@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Mrumat – kot, który liczy</title>
+<meta name="claude:search" content="Gra dla dzieci do ćwiczenia matematyki z wirtualnym zwierzakiem: puszystym kotkiem albo rysiem 3D. Dziecko karmi go, kąpie, usypia i ubiera, a monety i doświadczenie zdobywa, rozwiązując zadania. Ma lekcje na mapie, siedem minigier, kolorowanki, sklep z ulepszeniami i panel rodzica. Tamagotchi z matematyką, po polsku.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f6f73">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scena" aria-label="Twój zwierzak w swoim domu"></canvas>
+<div id="hud" hidden>
+  <header>
+    <button id="poziom" aria-label="Twój poziom i odznaki"><b id="lv">1</b><span><em id="imie">Mruczek</em><i class="bar"><u id="xp"></u></i></span></button>
+    <button id="monety" aria-label="Monety, otwórz sklep"><i data-ik="t_moneta" data-s="30"></i><b id="ile">0</b></button>
+    <button id="opcje" aria-label="Ustawienia i panel rodzica"><i data-ik="i_opcje" data-s="34"></i></button>
+  </header>
+  <div id="potrzeby"></div>
+  <div id="bok"></div>
+  <div id="dymek" role="status" hidden></div>
+  <div id="taca"></div>
+  <nav id="pokoje" aria-label="Pokoje"></nav>
+  <nav id="dok" aria-label="Menu gry"></nav>
+</div>
+<div id="warstwy"></div>
+<div id="lot" aria-hidden="true"></div>
+<div id="start"><div><h1>Mrumat</h1><p>Kot, który liczy</p><i class="bar"><u id="ladowanie"></u></i><small id="stan">Budzimy zwierzaka…</small></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Podgląd postaci</title><style>body{margin:0;background:#9fd3cf}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { Pet } from '../js/pet.js';
+const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(devicePixelRatio); r.setSize(W, H); r.shadowMap.enabled = true; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.0; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#8fcfc8'); const c = new THREE.PerspectiveCamera(28, W / H, .1, 50); c.position.set(0, 1.45, 6.4); c.lookAt(0, 1.2, 0);
+s.add(new THREE.HemisphereLight('#fff6ea', '#d99a78', 1.75)); const d = new THREE.DirectionalLight('#fff0d8', 2.3); d.position.set(-2.4, 4.2, 4); d.castShadow = true; d.shadow.mapSize.set(1024, 1024); d.shadow.radius = 6; Object.assign(d.shadow.camera, { left: -1.6, right: 1.6, top: 2.8, bottom: -.4 }); d.shadow.bias = -.0015; d.shadow.normalBias = .03; s.add(d);
+const fl = new THREE.Mesh(new THREE.CircleGeometry(8, 48), new THREE.MeshStandardMaterial({ color: '#e9b98a' })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; s.add(fl);
+const L = new GLTFLoader(), T = new THREE.TextureLoader(), k = (q.get('k') || 'kotek:rudy:0:,rys:zloty:0:').split(',');
+const pets = await Promise.all(k.map(async (x, i) => { const [kind, coat, yaw, act] = x.split(':'); const p = new Pet(await L.loadAsync(`../assets/${kind}.glb`), await T.loadAsync(`../assets/${kind}-maska.webp`), { shells: +(q.get('s') || 14) }); p.setCoat(coat); p.root.position.x = (i - (k.length - 1) / 2) * 1.9; p.yaw = +yaw; if (act && ['sleep', 'run', 'sit', 'bath'].includes(act)) p.mode = act; else if (act) p.play(act, 2); p.nextLook = 1e9; p.nextBlink = 1e9; s.add(p.root); return p; }));
+if (q.get('w')) { const G = {}; (await L.loadAsync('../assets/akcesoria.glb')).scene.children.slice().forEach((o) => (G[o.name] = o)); q.get('w').split(',').forEach((w, i) => w.split('+').filter(Boolean).forEach((n) => pets[i].wear(n.slice(0, 2), G[n].clone(), { ha: 'head', gl: 'head', nk: 'chest', bk: 'chest' }[n.slice(0, 2)]))); }
+if (q.get('z')) { c.position.set(0, 1.5, +q.get('z')); c.lookAt(0, 1.35, 0); }
+for (let i = 0; i < +(q.get('f') || 30); i++) pets.forEach((p) => p.update(1 / 30)); r.render(s, c); window.ready = 1; window.info = r.info.render.triangles;
+</script>

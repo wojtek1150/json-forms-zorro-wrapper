@@ -1,0 +1,1 @@
+{ "name": "mrumat", "private": true, "type": "module", "scripts": { "test": "node --test test/*.test.js", "start": "npx --yes http-server -c-1 -p 8080 ." } }
